@@ -62,53 +62,49 @@ resource "aws_cloudwatch_log_group" "lambda_function_log" {
 
 # Create an IAM role for the Step Functions state machine
 resource "aws_iam_role" "StateMachineRole" {
-  name               = "StepFunctions-Terraform-Role-${random_string.random.id}"
+  name = "StepFunctions-Terraform-Role-${random_string.random.id}"
   # Role1 is same as jsonencode. 
-  assume_role_policy = <<Role1
-    {
+  assume_role_policy = jsonencode({
     "Version" : "2012-10-17",
     "Statement" : [
-        {
+      {
         "Effect" : "Allow",
         "Principal" : {
-            "Service" : "states.amazonaws.com"
+          "Service" : "states.amazonaws.com"
         },
         "Action" : "sts:AssumeRole"
-        }
+      }
     ]
-    }
-Role1
+  })
 }
 
 # Create an IAM policy for the Step Functions state machine
 resource "aws_iam_role_policy" "StateMachinePolicy" {
-  role   = aws_iam_role.StateMachineRole.id
+  role = aws_iam_role.StateMachineRole.id
   // gives a policy to a role
   // defines the policy below v
-  policy = <<POLICY1
-{
-"Version" : "2012-10-17",
-"Statement" : [
-    {
-    "Effect" : "Allow",
-    "Action" : [
-        "logs:CreateLogGroup",
-        "logs:CreateLogStream",
-        "logs:PutLogEvents",
-        "logs:CreateLogDelivery",
-        "logs:GetLogDelivery",
-        "logs:UpdateLogDelivery",
-        "logs:DeleteLogDelivery",
-        "logs:ListLogDeliveries",
-        "logs:PutResourcePolicy",
-        "logs:DescribeResourcePolicies",
-        "logs:DescribeLogGroups",
-        "cloudwatch:PutMetricData",
-        "lambda:InvokeFunction"
-    ],
-    "Resource" : "*"
-    }
-]
-}
-POLICY1
+  policy = jsonencode({
+    "Version" : "2012-10-17",
+    "Statement" : [
+      {
+        "Effect" : "Allow",
+        "Action" : [
+          "logs:CreateLogGroup",
+          "logs:CreateLogStream",
+          "logs:PutLogEvents",
+          "logs:CreateLogDelivery",
+          "logs:GetLogDelivery",
+          "logs:UpdateLogDelivery",
+          "logs:DeleteLogDelivery",
+          "logs:ListLogDeliveries",
+          "logs:PutResourcePolicy",
+          "logs:DescribeResourcePolicies",
+          "logs:DescribeLogGroups",
+          "cloudwatch:PutMetricData",
+          "lambda:InvokeFunction"
+        ],
+        "Resource" : "*"
+      }
+    ]
+  })
 }
