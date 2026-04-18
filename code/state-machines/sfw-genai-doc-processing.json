@@ -1,0 +1,21 @@
+{
+    "QueryLanguage": "JSONata",
+    "Comment": "An example of using Bedrock to chain prompts and their responses together.",
+    "StartAt": "PDF Text Extract",
+    "States": {
+        "PDF Text Extract": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "TimeoutSeconds": 600,
+            "Arguments": {
+                "Payload": "{% $states.input %}",
+                "FunctionName": "${PDFExtractLambdaFunction}"
+            },
+            "Assign": {
+                "pdfextract": "{% $states.result.Payload.body %}",
+                "filename": "{% $states.input.detail.object.key %}"
+            },
+            "End": true
+        }
+    }
+}

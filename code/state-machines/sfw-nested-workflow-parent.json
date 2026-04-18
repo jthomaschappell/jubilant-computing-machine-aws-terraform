@@ -1,0 +1,188 @@
+{
+    "QueryLanguage": "JSONata",
+    "Comment": "An example of combining standard and express workflows to run a mock e-commerce workflow that does selective checkpointing.",
+    "StartAt": "Approve Order Request",
+    "States": {
+        "Approve Order Request": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
+            "Arguments": {
+                "QueueUrl": "${sqsQueueUrl}",
+                "MessageBody": {
+                    "MessageTitle": "Order Request received. Pausing workflow to wait for manual approval.",
+                    "TaskToken": "{% $states.context.Task.Token %}"
+                }
+            },
+            "Next": "Notify Order Success",
+            "Catch": [
+                {
+                    "ErrorEquals": [
+                        "States.ALL"
+                    ],
+                    "Next": "Notify Order Failure"
+                }
+            ]
+        },
+        "Notify Order Success": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::sns:publish",
+            "Arguments": {
+                "Message": "Order has been approved. Resuming workflow.",
+                "TopicArn": "${sendtoSNSArn}"
+            },
+            "Next": "Process Payment"
+        },
+        "Notify Order Failure": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::sns:publish",
+            "Arguments": {
+                "Message": "Order not approved. Order failed.",
+                "TopicArn": "${sendtoSNSArn}"
+            },
+            "End": true
+        },
+        "Process Payment": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
+            "Arguments": {
+                "QueueUrl": "${sqsQueueUrl}",
+                "MessageBody": {
+                    "MessageTitle": "Payment sent to third-party for processing. Pausing workflow to wait for response.",
+                    "TaskToken": "{% $states.context.Task.Token %}"
+                }
+            },
+            "Next": "Notify Payment Success",
+            "Catch": [
+                {
+                    "ErrorEquals": [
+                        "States.ALL"
+                    ],
+                    "Next": "Notify Payment Failure"
+                }
+            ]
+        },
+        "Notify Payment Success": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::sns:publish",
+            "Arguments": {
+                "Message": "Payment processing succeeded. Resuming workflow.",
+                "TopicArn": "${sendtoSNSArn}"
+            },
+            "Next": "Update Order History"
+        },
+        "Update Order History": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Output": "{% $states.result.Payload %}",
+            "Arguments": {
+                "FunctionName": "${NestedWorkflowUpdateDatabaseLambdaFunction}",
+                "Payload": {
+                    "Message": "Update order history."
+                }
+            },
+            "Retry": [
+                {
+                    "ErrorEquals": [
+                        "Lambda.ServiceException",
+                        "Lambda.AWSLambdaException",
+                        "Lambda.SdkClientException"
+                    ],
+                    "IntervalSeconds": 2,
+                    "MaxAttempts": 6,
+                    "BackoffRate": 2
+                }
+            ],
+            "Next": "Update Data Warehouse"
+        },
+        "Update Data Warehouse": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Output": "{% $states.result.Payload %}",
+            "Arguments": {
+                "FunctionName": "${NestedWorkflowUpdateDatabaseLambdaFunction}",
+                "Payload": {
+                    "Message": "Update data warehouse."
+                }
+            },
+            "Retry": [
+                {
+                    "ErrorEquals": [
+                        "Lambda.ServiceException",
+                        "Lambda.AWSLambdaException",
+                        "Lambda.SdkClientException"
+                    ],
+                    "IntervalSeconds": 2,
+                    "MaxAttempts": 6,
+                    "BackoffRate": 2
+                }
+            ],
+            "Next": "Update Customer Profile"
+        },
+        "Update Customer Profile": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Output": "{% $states.result.Payload %}",
+            "Arguments": {
+                "FunctionName": "${NestedWorkflowUpdateDatabaseLambdaFunction}",
+                "Payload": {
+                    "Message": "Update customer profile."
+                }
+            },
+            "Retry": [
+                {
+                    "ErrorEquals": [
+                        "Lambda.ServiceException",
+                        "Lambda.AWSLambdaException",
+                        "Lambda.SdkClientException"
+                    ],
+                    "IntervalSeconds": 2,
+                    "MaxAttempts": 6,
+                    "BackoffRate": 2
+                }
+            ],
+            "Next": "Update Inventory"
+        },
+        "Update Inventory": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Output": "{% $states.result.Payload %}",
+            "Arguments": {
+                "FunctionName": "${NestedWorkflowUpdateDatabaseLambdaFunction}",
+                "Payload": {
+                    "Message": "Update inventory."
+                }
+            },
+            "Retry": [
+                {
+                    "ErrorEquals": [
+                        "Lambda.ServiceException",
+                        "Lambda.AWSLambdaException",
+                        "Lambda.SdkClientException"
+                    ],
+                    "IntervalSeconds": 2,
+                    "MaxAttempts": 6,
+                    "BackoffRate": 2
+                }
+            ],
+            "Next": "Ship the Package"
+        },
+        "Notify Payment Failure": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::sns:publish",
+            "Arguments": {
+                "Message": "Payment processing failed.",
+                "TopicArn": "${sendtoSNSArn}"
+            },
+            "End": true
+        },
+        "Ship the Package": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::sns:publish",
+            "Arguments": {
+                "Message": "Order and payment received, database is updated and the package is ready to ship.",
+                "TopicArn": "${sendtoSNSArn}"
+            },
+            "End": true
+        }
+    }
+}

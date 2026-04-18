@@ -1,0 +1,20 @@
+{
+  "Comment": "An example of the programmatic redrive from failure.",
+  "QueryLanguage": "JSONata",
+  "StartAt": "Pass",
+  "States": {
+    "Pass": {
+      "Type": "Pass",
+      "Next": "SNS Publish"
+    },
+    "SNS Publish": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Arguments": {
+        "Message": "{% $states.input.message %}",
+        "TopicArn": "${TopicArn}"
+      },
+      "End": true
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+    "QueryLanguage": "JSONata",
+    "Comment": "CICD-StateMachine",
+    "StartAt": "Pass",
+    "States": {
+      "Pass": {
+        "Type": "Pass",
+        "End": true,
+        "Assign": {
+          "version": 1
+        }
+      }
+    }
+  }

@@ -1,0 +1,56 @@
+{
+  "QueryLanguage": "JSONata",
+  "Comment": "A simple AWS Step Functions state machine that Extracts CSV file",
+  "StartAt": "File Analysis",
+  "States": {
+    "File Analysis": {
+      "Type": "Map",
+      "ItemProcessor": {
+        "ProcessorConfig": {
+          "Mode": "DISTRIBUTED",
+          "ExecutionType": "STANDARD"
+        },
+        "StartAt": "DynamoDB PutItem",
+        "States": {
+          "DynamoDB PutItem": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::dynamodb:putItem",
+            "Arguments": {
+              "TableName": "${tableName}",
+              "Item": {
+                "ID": "{% $uuid() %}",
+                "FIRST_NAME": {
+                  "S": "{% $states.input.FirstName %}"
+                },
+                "LAST_NAME": {
+                  "S": "{% $states.input.LastName %}"
+                },
+                "PHONE_NUMBER": {
+                  "S": "{% $states.input.Phone %}"
+                },
+                "ADDRESS": {
+                  "S": "{% $states.input.Address %}"
+                }
+              }
+            },
+            "End": true
+          }
+        }
+      },
+      "ItemReader": {
+        "Resource": "arn:aws:states:::s3:getObject",
+        "ReaderConfig": {
+          "InputType": "CSV",
+          "CSVHeaderLocation": "FIRST_ROW"
+        },
+        "Arguments": {
+          "Bucket": "{% $states.input.detail.bucket.name %}",
+          "Key": "{% $states.input.detail.object.key %}"
+        }
+      },
+      "MaxConcurrency": 1000,
+      "Label": "FileAnalysis",
+      "End": true
+    }
+  }
+}

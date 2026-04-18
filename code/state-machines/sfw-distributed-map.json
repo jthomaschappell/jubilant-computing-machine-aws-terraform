@@ -1,0 +1,11 @@
+{
+    "QueryLanguage": "JSONata",
+    "Comment": "Use Case - Distributed Map",
+    "StartAt": "Pass",
+    "States": {
+        "Pass": {
+            "Type": "Pass",
+            "End": true
+        }
+    }
+}

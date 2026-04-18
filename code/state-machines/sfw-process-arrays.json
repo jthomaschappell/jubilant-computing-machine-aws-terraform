@@ -1,0 +1,60 @@
+{
+    "QueryLanguage": "JSONata",
+    "Comment": "A description of my state machine",
+    "StartAt": "Iterate Over Input Array",
+    "States": {
+      "Iterate Over Input Array": {
+        "Type": "Map",
+        "ItemProcessor": {
+          "ProcessorConfig": {
+            "Mode": "INLINE"
+          },
+          "StartAt": "Priority Filter",
+          "States": {
+            "Priority Filter": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "Condition": "{% $states.input.MessageDetails.priority = \"LOW\" %}",
+                  "Next": "Low Priority Order Detected"
+                },
+                {
+                  "Condition": "{% $states.input.MessageDetails.priority = \"HIGH\" %}",
+                  "Next": "Insert High Priority Order"
+                }
+              ]
+            },
+            "Low Priority Order Detected": {
+              "Type": "Succeed"
+            },
+            "Insert High Priority Order": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::dynamodb:putItem",
+              "Arguments": {
+                "TableName": "${TableName}",
+                "Item": {
+                  "id": {
+                    "S": "{% $states.input.MessageDetails.orderId %}"
+                  },
+                  "customerId": {
+                    "S": "{% $states.input.MessageDetails.customerId %}"
+                  },
+                  "priority": {
+                    "S": "{% $states.input.MessageDetails.priority %}"
+                  }
+                }
+              },
+              "End": true
+            }
+          }
+        },
+        "End": true,
+        "Items": "{% $states.input.Data %}",
+        "MaxConcurrency": 1,
+        "ItemSelector": {
+          "MessageNumber": "{% $states.context.Map.Item.Index %}",
+          "MessageDetails": "{% $states.context.Map.Item.Value %}"
+        }
+      }
+    }
+  }

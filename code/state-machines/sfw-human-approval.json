@@ -1,0 +1,44 @@
+{
+    "QueryLanguage": "JSONata",
+    "Comment": "A description of my state machine",
+    "StartAt": "Lambda Callback",
+    "States": {
+      "Lambda Callback": {
+        "Type": "Task",
+        "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+        "Arguments": {
+          "FunctionName": "${HumanApprovalSendEmailFunction}",
+          "Payload": {
+            "ExecutionContext": "{% $states.context %}",
+            "APIGatewayEndpoint": "${APIGatewayEndpoint}"
+          }
+        },
+        "Next": "ManualApprovalChoiceState",
+        "Assign": {
+          "status": "{% $states.result.Status %}"
+        }
+      },
+      "ManualApprovalChoiceState": {
+        "Type": "Choice",
+        "Choices": [
+          {
+            "Next": "ApprovedPassState",
+            "Condition": "{% $status = \"Approved!\" %}"
+          },
+          {
+            "Next": "RejectedPassState",
+            "Condition": "{% $status = \"Rejected!\" %}"
+          }
+        ]
+      },
+      "ApprovedPassState": {
+        "Type": "Pass",
+        "End": true
+      },
+      "RejectedPassState": {
+        "Type": "Pass",
+        "End": true
+      }
+    },
+    "TimeoutSeconds": 3600
+}

@@ -1,0 +1,13 @@
+{
+  "name": "s3-create-function",
+  "version": "1.0.0",
+  "description": "Custom resource function for S3 batch operations",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/client-s3-control": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

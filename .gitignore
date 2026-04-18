@@ -1,0 +1,23 @@
+# Local .terraform directory (provider plugins, modules)
+.terraform/
+
+# Terraform state files - contain sensitive data
+*.tfstate
+*.tfstate.backup
+
+# Plan files - can contain sensitive data
+*.tfplan
+
+# Override files
+override.tf
+override.tf.json
+
+# Local variable files - often contain secrets
+*.tfvars
+*.tfvars.json
+
+# Crash logs
+crash.log
+
+# Generated zip from archive_file
+src/lambda.zip

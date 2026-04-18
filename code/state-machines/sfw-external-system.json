@@ -1,0 +1,11 @@
+{
+    "QueryLanguage": "JSONata",
+    "Comment": "Use Case - Wait for external system",
+    "StartAt": "Pass",
+    "States": {
+        "Pass": {
+            "Type": "Pass",
+            "End": true
+        }
+    }
+}

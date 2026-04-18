@@ -1,0 +1,11 @@
+{
+    "QueryLanguage": "JSONata",
+    "Comment": "Integrate with Amazon ECS",
+    "StartAt": "Pass",
+    "States": {
+        "Pass": {
+            "Type": "Pass",
+            "End": true
+        }
+    }
+}

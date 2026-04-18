@@ -1,0 +1,23 @@
+{
+  "Comment": "An example of the redrive from failure.",
+  "QueryLanguage": "JSONata",
+  "StartAt": "SendMessage",
+  "States": {
+    "SendMessage": {
+      "Type": "Pass",
+      "Assign": {
+        "MessageBody": "Hello from Step Functions!"
+      },
+      "Next": "SendToSQS"
+    },
+    "SendToSQS": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:sqs:sendMessage",
+      "Arguments": {
+        "QueueUrl": "${QueueUrl}",
+        "MessageBody": "{% $MessageBody %}"
+      },
+      "End": true
+    }
+  }
+}

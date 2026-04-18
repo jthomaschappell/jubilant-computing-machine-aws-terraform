@@ -1,0 +1,11 @@
+*.js
+!jest.config.js
+*.d.ts
+node_modules
+.DS_Store
+!lambda/*/*.js
+# CDK asset staging directory
+.cdk.staging
+cdk.out
+preview_build
+preview_build.exe
