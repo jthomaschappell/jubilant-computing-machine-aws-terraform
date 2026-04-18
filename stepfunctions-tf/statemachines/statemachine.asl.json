@@ -1,0 +1,17 @@
+{
+    "Comment": "A description of my state machine",
+    "StartAt": "Lambda Invoke",
+    "States": {
+        "Lambda Invoke": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Output": "{% $states.result.Payload %}",
+            "Arguments": {
+                "FunctionName": "${LambdaFunction}",
+                "Payload": "{% $states.input %}"
+            },
+            "End": true
+        }
+    },
+    "QueryLanguage": "JSONata"
+}
